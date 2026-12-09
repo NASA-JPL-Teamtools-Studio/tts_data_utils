@@ -18,5 +18,10 @@
     "published": "2026-12-09",
     "ref": "muszynsk/test_fix",
     "type": "branch"
+  },
+  "v0.9.2": {
+    "published": "2026-12-09",
+    "ref": "v0.9.2",
+    "type": "tag"
   }
 }

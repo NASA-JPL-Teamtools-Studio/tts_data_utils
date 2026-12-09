@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Developer guide - tts_data_utils</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Developer guide";
+        var mkdocs_page_input_path = "developer-guide.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+<meta name="tts-page-url" content="developer-guide/"></head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> tts_data_utils
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Developer guide</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-why-ttsdataframe">1. Why TtsDataFrame?</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#the-problem-with-raw-pandas">The problem with raw pandas</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-not-a-custom-container">Why not a custom container?</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-ttsdataframe-works">Why TtsDataFrame works</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-how-to-create-a-new-data-type">2. How to Create a New Data Type</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#schema">SCHEMA</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#time_formats">TIME_FORMATS</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#default_time_label">DEFAULT_TIME_LABEL</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#label_col-and-value_col">LABEL_COL and VALUE_COL</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-adding-domain-methods">3. Adding Domain Methods</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#container-level-methods-vectorized-prefer-these">Container-level methods (vectorized — prefer these)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#row-level-methods-via-ttsrowseries">Row-level methods (via TtsRowSeries)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-lifecycle-of-a-ttsdataframe-subclass">4. Lifecycle of a TtsDataFrame Subclass</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-csv-construction">5. CSV Construction</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-html-display-and-jupyter-integration">6. HTML Display and Jupyter Integration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-filtering-and-value-derivation">7. Filtering and Value Derivation</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#long-form-vs-wide-form-data">Long-form vs. Wide-form Data</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#quality-of-life-filter-methods">Quality-of-life filter methods</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#filtering-across-labels-in-long-form-data-at_times_where">Filtering across labels in long-form data: at_times_where</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#the-expression-engine-filter_expr">The expression engine: filter_expr</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#deriving-new-values">Deriving new values</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-diffing">8. Diffing</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-lorem-ipsum-data-generation">9. Lorem Ipsum Data Generation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-the-two-architectural-elements-of-tts_data_utils">10. The Two Architectural Elements of tts_data_utils</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#element-1-ttsdataframe-fully-implemented">Element 1: TtsDataFrame (fully implemented)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#element-2-ttsdatanode-aspirational-not-yet-built">Element 2: TtsDataNode (aspirational, not yet built)</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../lorem_ipsum_feature/">Lorem ipsum</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../roadmap/">Roadmap</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">ADRs</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/001-tts-data-frame-pivot/">001 Pivot to TtsDataFrame</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/002-infinitely-nestable-container/">002 Infinitely-nestable container</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/003-long-form-as-source-of-truth/">003 Long-form as source of truth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/004-jpl-time-integration/">004 jpl_time integration</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../api/">API reference</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../agents/">Agent skills</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">tts_data_utils</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Developer guide</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="developer-guide-working-with-ttsdataframe">Developer Guide: Working with TtsDataFrame</h1>
+<p>This guide is for developers who want to:
+- Understand the intent and design of <code>tts_data_utils</code>
+- Create a new data type for their project by extending <code>TtsDataFrame</code> or work on an existing extension
+- Use the features built into the framework (filtering, display, diffing, lorem ipsum)</p>
+<p>If you are looking for API reference docs, see the auto-generated API reference in <code>docs/</code> (built with MkDocs). This guide covers the <em>why</em> and <em>how</em> at the design level.</p>
+<hr />
+<h2 id="1-why-ttsdataframe">1. Why TtsDataFrame?</h2>
+<h3 id="the-problem-with-raw-pandas">The problem with raw pandas</h3>
+<p>Pandas is one of the most powerful data analysis libraries in Python, and it is a core dependency of <code>tts_data_utils</code>. But for a team of systems engineers, a few things about raw pandas are painful:</p>
+<ul>
+<li><strong>Discovery is hard.</strong> <code>df.loc[:, 'my_col'] &gt; threshold</code> works, but <code>df.gt('my_col', threshold)</code> is much easier to find and understand, especially when quickly reviewing large amounts of work written by another engineer, an AI agent, or even yourself during a previous workday.</li>
+<li><strong>No shared vocabulary.</strong> Different people write the same operation ten different ways. Across 25 repos, this compounds quickly.</li>
+<li><strong>No metadata.</strong> A raw <code>DataFrame</code> doesn't know its name, where it came from, or what its columns mean.</li>
+<li><strong>No display contract.</strong> Printing a DataFrame in a Jupyter notebook is functional but unstyled. Engineering reports need tables with color-coded rows, expandable sub-tables, and consistent formatting.</li>
+</ul>
+<h3 id="why-not-a-custom-container">Why not a custom container?</h3>
+<p>The predecessor to <code>TtsDataFrame</code> was <code>DataContainer</code> — a custom list-like class that held one <code>DataItem</code> per row. It solved the discovery and vocabulary problems well, but at a cost:</p>
+<ul>
+<li><strong>Performance ceiling</strong> around ~1 million rows, after which Python object overhead dominates</li>
+<li><strong>Math is slow</strong> — derive operations that should be vectorized had to loop over rows</li>
+<li><strong>Poor interoperability</strong> — third-party pandas-compatible tools don't know what to do with a <code>DataContainer</code></li>
+</ul>
+<h3 id="why-ttsdataframe-works">Why TtsDataFrame works</h3>
+<p><code>TtsDataFrame</code> is a <em>subclass</em> of <code>pd.DataFrame</code>. This means:</p>
+<ul>
+<li>Every pandas method works on it out of the box</li>
+<li>The <code>_constructor</code> hook ensures that operations like <code>.copy()</code>, <code>.loc[]</code>, and <code>.sort_values()</code> return the same subclass, not a plain DataFrame</li>
+<li>NumPy-backed math operations run in C, not Python — orders of magnitude faster than looping</li>
+<li>Domain methods live right on the object, discoverable via tab-completion</li>
+</ul>
+<blockquote>
+<p><strong>A note on vectorization</strong>: When you write <code>self[self['col'] &gt; value]</code>, pandas translates this into a NumPy boolean mask operation that runs in compiled C code. This is orders of magnitude faster than looping over rows in Python. The reason: Python executes one object at a time, with interpreter overhead on every step. NumPy hands a typed array directly to a C loop, with no per-element Python overhead. The rule of thumb: express operations as masks, aggregations, or <code>.apply()</code> with a scalar function — not as explicit <code>for row in df</code> loops. Only iterate over rows as a last resort. See the <a href="https://pandas.pydata.org/docs/user_guide/indexing.html">pandas user guide on indexing</a> and <a href="https://pandas.pydata.org/docs/user_guide/enhancingperf.html">enhancing performance</a> for background.</p>
+<p><strong>The mental model</strong>: <code>TtsDataFrame</code> is a pandas DataFrame that also knows what kind of data it is, has a name, knows which column is "the time" and which is "the value," and can render itself as a styled HTML table.</p>
+</blockquote>
+<hr />
+<h2 id="2-how-to-create-a-new-data-type">2. How to Create a New Data Type</h2>
+<p>The pattern is: define a class that inherits from <code>TtsDataFrame</code> and set a handful of class-level attributes. Here is the minimal example:</p>
+<pre><code class="language-python">from tts_data_utils.core.data_frame import TtsDataFrame
+from datetime import datetime
+import pandas as pd
+
+class CommWindowFrame(TtsDataFrame):
+    SCHEMA = [
+        ('station', str),
+        ('start_time', (datetime, pd.Timestamp)),
+        ('end_time', (datetime, pd.Timestamp)),
+        ('max_elevation_deg', float),
+    ]
+    TIME_FORMATS = {
+        'start_time': '%Y-%jT%H:%M:%S.%f',
+        'end_time':   '%Y-%jT%H:%M:%S.%f',
+    }
+    DEFAULT_TIME_LABEL = 'start_time'
+    LABEL_COL = 'station'
+    VALUE_COL = 'max_elevation_deg'
+</code></pre>
+<p>That's it. You now have a named, schema-aware, time-aware data type. Here is what each class variable does and <strong>why it exists</strong>:</p>
+<h3 id="schema"><code>SCHEMA</code></h3>
+<pre><code class="language-python">SCHEMA = [('column_name', type_or_tuple_of_types), ...]
+</code></pre>
+<p><strong>Why:</strong> Documents the expected columns and their types. This is a contract between the producer of the data (e.g., a query library) and the consumer. It can be used for validation on construction (configurable) and coercion. Even when not enforced strictly, it is the primary machine-readable documentation for what columns this frame expects — agents, linters, and future tooling can read this.</p>
+<p>Critically, <code>SCHEMA</code> also enables <strong>loss-free CSV deserialization</strong>. Without it, pandas infers column types from the data — turning timestamps into strings, integers into floats, and booleans into objects. With <code>SCHEMA</code>, the framework knows to parse each column into the correct Python type, so loading a CSV produces the same typed frame as constructing one from live data.</p>
+<p>Tip: Use a tuple of types when a column can be multiple types: <code>('scet', (datetime, pd.Timestamp, str))</code>.</p>
+<h3 id="time_formats"><code>TIME_FORMATS</code></h3>
+<pre><code class="language-python">TIME_FORMATS = {'column_name': 'strptime_format_string'}
+</code></pre>
+<p><strong>Why:</strong> Spacecraft data sources frequently deliver timestamps as strings in non-standard formats (e.g., <code>2026-219T14:32:00.000</code> — year-day-of-year format). <code>TIME_FORMATS</code> tells the framework how to parse these strings into <code>datetime</code> objects. Without this, every consumer would need to know the format themselves.</p>
+<p>The value is a dict so you can declare formats for <strong>as many time columns as your data type has</strong>. Spacecraft data commonly carries multiple time systems simultaneously — for example:</p>
+<pre><code class="language-python">TIME_FORMATS = {
+    'scet':  '%Y-%jT%H:%M:%S.%f',  # Spacecraft Event Time (UTC)
+    'sclk':  '%d-%f',              # Spacecraft Clock (ticks)
+    'ert':   '%Y-%jT%H:%M:%S.%f',  # Earth Receive Time
+    'lmst':  'Sol-%jM%H:%M:%S',    # Local Mean Solar Time (surface missions)
+}
+</code></pre>
+<p>Each entry is independent — you only need to include the columns your data type actually has.</p>
+<h3 id="default_time_label"><code>DEFAULT_TIME_LABEL</code></h3>
+<pre><code class="language-python">DEFAULT_TIME_LABEL = 'scet'
+</code></pre>
+<p><strong>Why:</strong> Many operations — interpolation, filtering by time window, plotting — need to know "which column is the primary timestamp." Rather than passing the column name every time, you declare it once here and all time-aware methods use it automatically.</p>
+<p>All time-aware methods should accept an explicit column override so individual call sites can use a different column when needed — <code>time_col</code> on the averaging methods (<code>moving_average</code>, <code>time_average</code>, <code>block_average</code>), and <code>index_col</code> on <code>at_times_where</code>. <strong>Note:</strong> the claim that <em>every</em> time-aware method supports this override has not been verified exhaustively — confirm for any method you rely on before documenting it as a guarantee. More importantly, because <code>DEFAULT_TIME_LABEL</code> is a class attribute, it can be changed for an <strong>entire project at once</strong>. Consider a Mars surface mission: during cruise, time is tracked in SCET (spacecraft event time). After landing, the operations team switches to LMST (local mean solar time). With <code>TtsDataFrame</code>, you update <code>DEFAULT_TIME_LABEL = 'lmst'</code> in one place and every downstream tool, report, and method in the entire TTS stack switches automatically — no hunting through individual call sites.</p>
+<h3 id="label_col-and-value_col"><code>LABEL_COL</code> and <code>VALUE_COL</code></h3>
+<pre><code class="language-python">LABEL_COL = 'station'     # The column that names or identifies a row
+VALUE_COL = 'max_elevation_deg'  # The column that is the primary measurement
+</code></pre>
+<p><strong>Why:</strong> These are semantic markers. Display tools like <code>PowerTable</code> use them to make smart formatting decisions (bold the label, highlight the value). Diffing uses them to match rows across two frames. Having a standard vocabulary for "what is the label" and "what is the value" means tools don't need to be told for each data type.</p>
+<p>Setting <code>LABEL_COL</code> and <code>VALUE_COL</code> to non-<code>None</code> also signals that this frame type uses <strong>long-form</strong> data — see <a href="#long-form-vs-wide-form-data">Long-form vs. Wide-form Data</a> below for what that means and when it matters for filtering and derivation.</p>
+<hr />
+<h2 id="3-adding-domain-methods">3. Adding Domain Methods</h2>
+<p>The real payoff of subclassing is attaching methods that speak the domain's language. This is not just a convenience — it is a deliberate strategy for reducing cognitive load.</p>
+<p>Operations engineers work under pressure through reams of code, procedures, data, and technical writing. Every unnecessary mental burden — decoding a pandas expression, remembering which column holds the primary value, translating between raw indexing and engineering intent — is another straw on the camel's back. Domain methods written in natural, mission-specific language reduce that overhead. A method named <code>comm_windows.above_elevation(30.0)</code> or <code>evrs.warning_and_above()</code> communicates intent immediately to anyone reading the code, regardless of their pandas fluency. The goal is code that reads like the engineer thinks, not like pandas works. This also allows key stake holders with less code fluency (like Team Chiefs and Mission Managers) to inspect code themselves and actually understand it.</p>
+<h3 id="container-level-methods-vectorized-prefer-these">Container-level methods (vectorized — prefer these)</h3>
+<p>Add methods directly to the frame class. These operate on the whole DataFrame at once and are fast because pandas/numpy does the work in C, not Python loops.</p>
+<pre><code class="language-python">class CommWindowFrame(TtsDataFrame):
+    # ... (SCHEMA, etc. as above)
+
+    def above_elevation(self, min_deg):
+        &quot;&quot;&quot;Return only windows where the spacecraft is above min_deg elevation.&quot;&quot;&quot;
+        return self[self['max_elevation_deg'] &gt;= min_deg]
+
+    def for_station(self, station_name):
+        &quot;&quot;&quot;Return only windows for a specific ground station.&quot;&quot;&quot;
+        return self[self['station'] == station_name]
+
+    @property
+    def dsn_windows(self):
+        &quot;&quot;&quot;Shorthand for DSN stations.&quot;&quot;&quot;
+        return self.for_station(['Goldstone', 'Madrid', 'Canberra'])
+</code></pre>
+<p>Usage:</p>
+<pre><code class="language-python">windows = CommWindowFrame(raw_data)
+high_el = windows.above_elevation(30.0).dsn_windows
+</code></pre>
+<p>See the vectorization note in Section 1 for the performance rationale.</p>
+<h3 id="row-level-methods-via-ttsrowseries">Row-level methods (via TtsRowSeries)</h3>
+<p>Sometimes you need to act on a single row — for example, to apply custom logic to one record at a time. <code>TtsRowSeries</code> is the row class returned when you access a single row via <code>.loc[]</code>. Subclass it to attach row-level methods.</p>
+<pre><code class="language-python">from tts_data_utils.core.data_frame import TtsDataFrame, TtsRowSeries
+
+class CommWindowRow(TtsRowSeries):
+    @property
+    def duration_minutes(self):
+        return (self['end_time'] - self['start_time']).total_seconds() / 60.0
+
+    def is_high_elevation(self, threshold=30.0):
+        return self['max_elevation_deg'] &gt;= threshold
+
+
+class CommWindowFrame(TtsDataFrame):
+    ROW_SERIES_CLASS = CommWindowRow
+    # ... rest of class
+</code></pre>
+<p>Usage:</p>
+<pre><code class="language-python">row = windows.loc[0]          # Returns a CommWindowRow
+row.duration_minutes          # -&gt; float
+row.is_high_elevation(45.0)   # -&gt; bool
+</code></pre>
+<blockquote>
+<p><strong>When to use row methods vs. container methods</strong>: Prefer container methods for anything you'd apply to the whole dataset — they are vectorized and scale without limit. Use row methods for logic that only makes sense on a single row: custom display styling, row-level Dexter disposition decisions, or computed properties that mix several columns in ways that are awkward to vectorize. The performance distinction matters most at scale (&gt;1M rows) or when an operation runs repeatedly in a loop; for small, one-off calls on a modest dataset the difference is negligible. When in doubt, start with a container method and drop to a row method only when you find a compelling reason.</p>
+</blockquote>
+<hr />
+<h2 id="4-lifecycle-of-a-ttsdataframe-subclass">4. Lifecycle of a TtsDataFrame Subclass</h2>
+<p>The pattern across the TTS ecosystem is:</p>
+<pre><code>tts_data_utils/           ← base classes only; multimission data types
+&lt;mission&gt;_data_utils/     ← mission-specific subclasses (e.g., oco2_data_utils)
+&lt;mission&gt;_query/          ← reads raw files/DBs and returns &lt;Mission&gt;Frame instances
+</code></pre>
+<p>Your mission's data types live in <code>&lt;mission&gt;_data_utils</code>. The query library for your mission reads raw data and hands back instances of those types. From there, the frame can be passed to any combination of downstream tools:</p>
+<ul>
+<li><strong><code>tts_dexter</code></strong> (optional) — operators stamp individual rows via <code>TtsRowSeries</code> to record disposition, review status, or acknowledgment</li>
+<li><strong><code>tts_dtat</code></strong> (optional) — plot the frame's data with mission-appropriate axes and styling</li>
+<li><strong><code>tts_html_utils.PowerTable</code></strong> (optional) — render the frame as a styled HTML report with color-coded rows and expandable sub-tables</li>
+<li><strong>CSV / Excel export</strong> — because <code>TtsDataFrame</code> is a pandas DataFrame, <code>.to_csv()</code> and <code>.to_excel()</code> work natively</li>
+</ul>
+<p>For a worked example of this full lifecycle end-to-end, see <a href="https://github.com/NASA-JPL-TTS-Demosat/demosat_data_utils"><code>demosat_data_utils</code></a>. Demosat is a fictional satellite that is an amalgamation of real Earth orbiters, purpose-built as a sandbox for TTS development and demonstration.</p>
+<hr />
+<h2 id="5-csv-construction">5. CSV Construction</h2>
+<p><code>TtsDataFrame</code> supports direct construction from a CSV file:</p>
+<pre><code class="language-python">windows = CommWindowFrame(csv_path='comm_windows.csv')
+</code></pre>
+<p>Column names are matched against <code>SCHEMA</code>, and <code>TIME_FORMATS</code> are applied automatically to timestamp columns during loading. This means timestamp strings in mission-specific formats are parsed into <code>datetime</code> objects, and column types are coerced to match <code>SCHEMA</code> — so the resulting frame is indistinguishable from one constructed from live data. You do not lose type information by round-tripping through CSV.</p>
+<hr />
+<h2 id="6-html-display-and-jupyter-integration">6. HTML Display and Jupyter Integration</h2>
+<p>A key goal of this library is <strong>quick, formatted data display</strong> — in Jupyter notebooks during analysis, and in HTML reports for operations teams.</p>
+<p><code>TtsDataFrame</code> implements <code>_repr_html_()</code> so that Jupyter automatically renders a styled table when a frame is the last expression in a cell.</p>
+<p>For full HTML report generation (styled tables, color-coded rows, expandable sub-tables), <code>tts_html_utils.PowerTable</code> is the tool. <strong>Note:</strong> direct wiring between <code>TtsDataFrame</code> and <code>PowerTable</code> is currently on the roadmap. In the meantime, see the existing <code>DataContainer</code> integration for patterns to follow.</p>
+<p>Example of what a styled table output looks like (from <code>DataContainer</code>-era tools — the TtsDataFrame version will match this):</p>
+<ul>
+<li>Column headers with configurable background colors</li>
+<li>Rows color-coded by domain-specific rules (e.g., EVR severity level)</li>
+<li>Expandable sub-tables per row (for nested data like alarm records per telemetry point)</li>
+</ul>
+<p>Because <code>TtsDataFrame</code> is a pandas <code>DataFrame</code> under the hood, it also supports writing to other formats out of the box:</p>
+<pre><code class="language-python">frame.to_csv('output.csv')
+frame.to_excel('output.xlsx')
+</code></pre>
+<p><code>to_csv()</code> is overridden to apply <code>TIME_FORMATS</code> so timestamp columns are written in the correct mission-specific string format, preserving round-trip fidelity.</p>
+<hr />
+<h2 id="7-filtering-and-value-derivation">7. Filtering and Value Derivation</h2>
+<h3 id="long-form-vs-wide-form-data">Long-form vs. Wide-form Data</h3>
+<p>All TTS frame types use <strong>long-form</strong> (sometimes called "tidy" or "narrow") data. Understanding this is essential for using <code>at_times_where</code> and <code>derive_values</code>.</p>
+<p><strong>Long-form</strong>: one row per <code>(time, label, value)</code> triplet. A frame with 3 channels sampled at 100 Hz for one hour has 3 × 360,000 = 1,080,000 rows. Each row carries the timestamp in <code>DEFAULT_TIME_LABEL</code>, the channel name in <code>LABEL_COL</code>, and the reading in <code>VALUE_COL</code>. Any extra columns (quality flags, metadata, alarm state) ride along per row.</p>
+<pre><code>time                label       value   alarm_state
+2026-01-01T00:00    temp_1      23.4    GREEN
+2026-01-01T00:00    temp_2      19.1    GREEN
+2026-01-01T00:00    pressure    101.3   GREEN
+2026-01-01T00:01    temp_1      23.5    GREEN
+...
+</code></pre>
+<p><strong>Wide-form</strong>: one row per timestamp, one column per label. The same data as above has 360,000 rows and 3 value columns.</p>
+<pre><code>time                temp_1   temp_2   pressure
+2026-01-01T00:00    23.4     19.1     101.3
+2026-01-01T00:01    23.5     ...
+</code></pre>
+<p>Long-form is the <strong>source of truth</strong> for TTS. Wide-form is a derived view. Methods that operate across labels (<code>at_times_where</code>, <code>derive_values</code>, the averaging methods) all expect long-form input. Use <code>pivot_to_wide()</code> to get a wide view for export, plotting, or downstream tools that require it — but note that <code>pivot_to_wide</code> drops metadata columns (only <code>time</code> and the <code>value</code> for each label survive).</p>
+<p><strong>Why long-form?</strong>
+- Long-form is how AMPCS delivers telemetry — the dominant ground system at JPL. There is strong cultural momentum from engineers who have worked AMPCS missions.
+- Wide-form with arbitrary per-row metadata columns would require multi-index DataFrames. Multi-indexing was attempted and rejected: filtering on multi-indexed frames requires expensive data copying that erases the performance advantage of using pandas in the first place.
+- One set of filtering and derivation logic to maintain, not two.</p>
+<p>See <code>docs/adr/003-long-form-as-source-of-truth.md</code> for the full decision record.</p>
+<hr />
+<h3 id="quality-of-life-filter-methods">Quality-of-life filter methods</h3>
+<p><code>TtsDataFrame</code> ships a family of built-in filter methods. These are the first and best way to filter for most cases — they handle the pandas mask boilerplate and support optional count constraints:</p>
+<pre><code class="language-python"># Comparison
+evrs.eq('level', 'WARNING')           # column == value
+chalvals.gt('eu', 30)                 # column &gt; value
+chalvals.lt('eu', 30)                 # column &lt; value
+chalvals.gte('eu', 30)                # column &gt;= value
+chalvals.lte('eu', 30)                # column &lt;= value
+chalvals.between('eu', 20, 40)        # lower &lt;= column &lt;= upper
+
+# Membership
+evrs.isin('level', ['WARNING_HI', 'FATAL'])
+evrs.notin('level', ['DIAGNOSTIC'])
+
+# String
+evrs.contains('message', 'timeout')
+evrs.doesnotcontain('message', 'expected')
+evrs.matches('message', r'^\[FAULT\]')   # regex
+
+# Time window (uses DEFAULT_TIME_LABEL)
+evrs.before(t_end)
+evrs.after(t_start)
+evrs.after(t_start, inclusive=True)
+
+# Dict-valued column (e.g. extracted EVR arguments)
+evrs.dict_key_eq('arguments', 'port', 8080)
+evrs.eq('arguments[&quot;port&quot;]', 8080)
+</code></pre>
+<p>All of these accept optional <code>minimum</code>, <code>maximum</code>, and <code>exactly</code> keyword arguments to assert the result count — useful for defensive scripting in ops pipelines:</p>
+<pre><code class="language-python"># Raises if fewer than 1 row matches
+error_evrs = evrs.eq('message_id', 0x4A2F, minimum=1)
+
+# Raises if not exactly 1 row
+success_evr = evrs.eq('message_id', 0x0001, exactly=1)
+</code></pre>
+<p>Domain methods defined on the frame subclass (Section 3) layer mission vocabulary on top of these and are a great complement:</p>
+<pre><code class="language-python">critical = evrs.warning_and_above()   # wraps .isin('level', ['WARNING', 'ERROR'])
+high_el = comm_windows.above_elevation(30.0)  # wraps .gt('max_elevation_deg', 30)
+</code></pre>
+<p>For plain pandas boolean indexing — also fine for ad-hoc analysis:</p>
+<pre><code class="language-python">warm = eha_frame[eha_frame['eu'] &gt; 30]
+alarms = eha_frame[eha_frame['alarm_state'] != 'GREEN']
+</code></pre>
+<h3 id="filtering-across-labels-in-long-form-data-at_times_where">Filtering across labels in long-form data: <code>at_times_where</code></h3>
+<p>With long-form data (see the section above), <code>sensor_001</code> is not a column — it is a <em>value</em> in the <code>label</code> column. A condition like "give me all records at times when sensor_001 is above 0.7" cannot be expressed as plain pandas boolean indexing or <code>filter_expr</code>. <code>at_times_where</code> is designed for exactly this case:</p>
+<pre><code class="language-python"># Long-form: each row is (time, label, value)
+# Returns ALL rows (all labels) at timestamps where sensor_001 &gt; 0.7
+result = eha_frame.at_times_where('sensor_001 &gt; 0.7')
+
+# Multi-label condition — times where both labels satisfy their conditions simultaneously
+result = eha_frame.at_times_where('sensor_001 &gt; 0.7 and sensor_002 &lt; 0.5')
+
+# With tolerance: also include rows within 5 seconds of a qualifying timestamp
+result = eha_frame.at_times_where('sensor_001 &gt; 0.7', tolerance=5)
+</code></pre>
+<p>Internally, <code>at_times_where</code> pivots a temporary wide view using an inner join on timestamps: the expression is evaluated only at timestamps where ALL referenced labels have a sample. <code>tolerance</code> then widens the output — any row whose timestamp falls within <code>tolerance</code> seconds of a qualifying timestamp is included.</p>
+<h3 id="the-expression-engine-filter_expr">The expression engine: <code>filter_expr</code></h3>
+<p><code>filter_expr()</code> filters rows using a string boolean expression where identifiers are column names:</p>
+<pre><code class="language-python">warm_alarms = eha_frame.filter_expr('eu &gt; 30 and alarm_state != &quot;GREEN&quot;')
+
+# Supports: &gt;, &gt;=, &lt;, &lt;=, ==, !=, is, is not, and, or, not, in, not in, parentheses
+# String literals in single or double quotes; None/null/none match NaN
+</code></pre>
+<p><code>filter_expr</code> and <code>at_times_where</code> share the same boolean expression engine (lark-based, <code>core/expr_engines.py</code>). <code>derive_values</code> uses a separate math expression engine that supports arithmetic and functions.</p>
+<p>Note that <code>filter_expr</code> operates on column names — it is a wide-form style filter. Since long-form is first-class in TTS, <code>filter_expr</code> is not the primary recommended approach. Its main use case is filter rules written by non-programmers and stored in YAML or CSV configuration files, where expressing the condition as a Python boolean mask is impractical.</p>
+<h3 id="deriving-new-values">Deriving new values</h3>
+<p><code>derive_values()</code> computes a new label from a math expression over existing labels in a long-form frame. The output is a new long-form frame containing only the derived label.</p>
+<p><strong>Output timestamps</strong> depend on the <code>timeout</code> argument:
+- <code>timeout=0</code> (default): timestamps = <strong>intersection</strong> of all referenced labels — only times when every label has an actual sample. No interpolation is called; this is the fast path.
+- <code>timeout&gt;0</code>: timestamps = <strong>union</strong> of all label timestamps. At each union timestamp, each label's value is filled by its interpolator (step by default; override <code>get_interpolator()</code> to choose per label). Timestamps where any label cannot be interpolated within <code>timeout</code> seconds are silently skipped.</p>
+<p>Labels are aligned by time using interpolation before the expression is evaluated:</p>
+<pre><code class="language-python"># Assignment syntax: 'new_label = expression'
+result = eha_frame.derive_values('temp_delta = temp_1 - abs(temp_2)')
+
+# Supports: +, -, *, /, **, unary -, parentheses
+# Functions: abs, sqrt, sin, cos, tan, log, log10, exp, floor, ceil
+
+# Force a specific interpolator for all labels:
+from tts_dante.interpolators.interpolators import LinearInterpolator
+result = eha_frame.derive_values(
+    'smoothed = channel_a + channel_b',
+    interpolator=LinearInterpolator(),
+    timeout=5,
+)
+</code></pre>
+<p>The interpolation step is where <code>tts_dante</code> connects to <code>tts_data_utils</code>. When labels are sampled at different rates or timestamps, <code>derive_values()</code> calls <code>get_interpolator(label)</code> to determine how to align each label's values to a common time base. The base implementation returns a <code>StepInterpolator</code>; subclasses override <code>get_interpolator()</code> to choose interpolation strategy per label (e.g., step for enumerations, linear for floats, clamped-linear for integers).</p>
+<hr />
+<h2 id="8-diffing">8. Diffing</h2>
+<p><code>TtsDataFrame</code> supports diffing two frames — useful for comparing as-run results against expceted unit test values.</p>
+<pre><code class="language-python">from tts_data_utils.core.diff import diff
+
+changes = diff(old_frame, new_frame)
+</code></pre>
+<p>Visual diff (HTML side-by-side) is planned for TtsDataFrame but not yet implemented. See <code>docs/roadmap.md</code>.</p>
+<hr />
+<h2 id="9-lorem-ipsum-data-generation">9. Lorem Ipsum Data Generation</h2>
+<p>For prototyping and testing, <code>lorem_utils</code> can generate a frame populated with semi-realistic dummy data:</p>
+<pre><code class="language-python">from tts_data_utils.core.lorem_utils import lorem_frame
+
+sample = lorem_frame(CommWindowFrame, n=50)
+</code></pre>
+<p>This generates <code>n</code> rows with random but type-correct values, respecting the <code>SCHEMA</code> definition.</p>
+<hr />
+<h2 id="10-the-two-architectural-elements-of-tts_data_utils">10. The Two Architectural Elements of tts_data_utils</h2>
+<p><code>tts_data_utils</code> is built around two fundamental data types. Only one is fully realized today:</p>
+<h3 id="element-1-ttsdataframe-fully-implemented">Element 1: TtsDataFrame (fully implemented)</h3>
+<p>The <code>TtsDataFrame</code> + <code>TtsRowSeries</code> hierarchy is the primary abstraction. It handles any data that fits in rows and columns — telemetry channels, event records, contact windows, ephemeris, planning products, test results.</p>
+<h3 id="element-2-ttsdatanode-aspirational-not-yet-built">Element 2: TtsDataNode (aspirational, not yet built)</h3>
+<p>A second class of systems engineering data does not fit neatly into 2D tables: deeply hierarchical structures with arbitrary depth — spacecraft subsystem state trees, alarm gumball categorizations, planning products where activities contain sub-activities to arbitrary depth, hierarchical JSON/XML from ground system APIs.</p>
+<p>A future <code>TtsDataNode</code> class is intended as the peer to <code>TtsDataFrame</code> for this data. Design goals:
+- Pythonic attribute-style access (<code>node.subsystem.power.voltage</code>)
+- Serializable/deserializable to/from JSON, YAML, and XML
+- Typed, with optional schema declarations per node
+- Nestable to arbitrary depth as a proper class hierarchy (not the current <code>subcontainers</code> dict workaround)
+- Visualization via hierarchy diagrams and nested Gantt charts for nodes with start/end times</p>
+<p>This is a class-based design that customer projects can extend — consistent with TTS's core philosophy of providing extensible bricks rather than fixed tools.</p>
+<p>See <code>docs/adr/002-infinitely-nestable-container.md</code> for design options and open questions. This feature does not exist yet — contributions welcome.</p>
+<hr />
+<p><a href="https://github.com/NASA-JPL-Teamtools-Studio/tts_data_utils/blob/main/docs/developer-guide.md" target="_blank" rel="noopener noreferrer">This documentation version is frozen with tag v0.9.2. Click to comment on or edit the version on main</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../lorem_ipsum_feature/" class="btn btn-neutral float-right" title="Lorem ipsum">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../lorem_ipsum_feature/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+<style>
+.tts-version-selector { margin: 0.75em 0.809em; }
+.tts-version-selector label { display: block; font-size: 80%; color: #d9d9d9; margin-bottom: 0.25em; }
+.tts-version-selector select { width: 100%; }
+</style>
+<script>
+(function () {
+  var meta = document.querySelector('meta[name="tts-page-url"]');
+  var mount = document.querySelector('.wy-side-nav-search');
+  if (!meta || !mount || typeof fetch !== 'function') return;
+  var pageUrl = meta.getAttribute('content');
+  var path = window.location.pathname;
+  if (pageUrl && path.slice(-pageUrl.length) !== pageUrl) return;
+  var refBase = pageUrl ? path.slice(0, path.length - pageUrl.length) : path;
+  var parts = refBase.replace(/\/$/, '').split('/');
+  var currentFolder = parts.pop();
+  var rootUrl = parts.join('/') + '/';
+
+  fetch(rootUrl + 'manifest.json').then(function (response) {
+    if (!response.ok) throw new Error('no manifest');
+    return response.json();
+  }).then(function (manifest) {
+    var folders = Object.keys(manifest).sort(function (a, b) {
+      return manifest[a].ref.localeCompare(manifest[b].ref);
+    });
+    if (folders.indexOf(currentFolder) === -1) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'tts-version-selector';
+    var label = document.createElement('label');
+    label.textContent = "Version";
+    var select = document.createElement('select');
+    select.setAttribute('aria-label', "Version");
+    folders.forEach(function (folder) {
+      var option = document.createElement('option');
+      option.value = folder;
+      option.textContent = manifest[folder].ref;
+      option.selected = folder === currentFolder;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', function () {
+      var folder = select.value;
+      var indexUrl = rootUrl + folder + '/';
+      var target = indexUrl + pageUrl;
+      fetch(target, { method: 'HEAD' }).then(function (response) {
+        window.location.href = response.ok ? target : indexUrl;
+      }, function () {
+        window.location.href = indexUrl;
+      });
+    });
+    wrapper.appendChild(label);
+    wrapper.appendChild(select);
+    mount.appendChild(wrapper);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
