@@ -786,11 +786,11 @@ class TtsDataFrame(pd.DataFrame):
 
     def select_wide(
         self,
-        labels=None,
-        label_col=None,
-        value_col=None,
-        index_col=None,
-        how='outer',
+        labels: List[str] = None,
+        label_col: Optional[str] = None,
+        value_col: Optional[str] = None,
+        index_col: Optional[str] = None,
+        agg_func: Optional[str] = None,
     ):
         """Return a wide-form DataFrame with one column per label.
 
@@ -804,8 +804,9 @@ class TtsDataFrame(pd.DataFrame):
             Column containing values. Defaults to VALUE_COL.
         index_col : str or None
             Column to use as the row index (e.g. time). Defaults to DEFAULT_TIME_LABEL.
-        how : str
-            Join strategy when concatenating label groups ('outer', 'inner'). Default 'outer'.
+        agg_func : str or None
+            Aggregation function, typically 'last', 'mean', etc.
+            If None, pick the unique value for each (index, column) key, or raise if there are multiple unequal values.
         """
         label_col = label_col or self.LABEL_COL
         value_col = value_col or self.VALUE_COL
@@ -818,24 +819,32 @@ class TtsDataFrame(pd.DataFrame):
         if index_col is None:
             raise ValueError("index_col must be provided or set as DEFAULT_TIME_LABEL on the class.")
 
-        grouped = self.groupby(label_col)
+        # Select only the rows and columns we care about
+        frame = (
+            self if labels is None else
+            self[self[label_col].isin(set(labels))]
+        )
+        frame = frame[[index_col, label_col, value_col]].dropna()
 
-        if labels is None:
-            labels = list(grouped.groups.keys())
-
-        available = grouped.groups
-        frames = [
-            grouped.get_group(lbl)[[index_col, value_col]]
-                   .rename(columns={value_col: lbl})
-                   .set_index(index_col)
-            for lbl in labels
-            if lbl in available
-        ]
-
-        if not frames:
+        if len(frame) == 0:
             return pd.DataFrame()
 
-        return pd.concat(frames, axis=1, join=how)
+        grouped = frame.groupby([index_col, label_col])[value_col]
+        if agg_func is None:
+            agg = grouped.agg(['last', 'nunique'])
+            bad = agg['nunique'][agg['nunique'] > 1]
+            if not bad.empty:
+                raise ValueError(
+                    f"Conflicting values for the same (index, column) key:\n{bad}")
+
+            stacked = agg['last']
+        else:
+            stacked = grouped.agg(agg_func)
+
+        wide = stacked.unstack(label_col)
+        if labels is not None:
+            wide = wide.reindex(columns=[lbl for lbl in labels if lbl in wide.columns])
+        return wide
 
     def at_times_where(
         self,
@@ -1067,22 +1076,9 @@ class TtsDataFrame(pd.DataFrame):
         data_hash = pd.util.hash_pandas_object(
             self[id_cols + val_cols], index=False).sum()
 
-        if getattr(self, '_data_hash', None) == data_hash:
-            return self._pivot_cache
-
-        dupes = self.duplicated(subset=id_cols, keep=False)
-        if dupes.any():
-            bad = (self[dupes]
-                   .groupby(id_cols)[val_cols]
-                   .nunique()
-                   .pipe(lambda df: df[(df > 1).any(axis=1)]))
-            if not bad.empty:
-                raise ValueError(
-                    f"Conflicting values for the same (index, column) key:\n{bad}")
-
-        self._pivot_cache = super().pivot_table(index=index, columns=columns, values=values, aggfunc='last')
-        self._data_hash = data_hash
-
+        if getattr(self, '_data_hash', None) != data_hash:
+            self._pivot_cache = self.select_wide()
+            self._data_hash = data_hash
 
         return self._pivot_cache
 
