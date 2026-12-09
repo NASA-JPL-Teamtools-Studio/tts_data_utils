@@ -15,6 +15,7 @@ dependencies = [
     "lark>=1.0.0",
     "docxtpl",
     "pandas",
+    "scipy",
     "pytest",
     "tabulate",
     "jinja2",
