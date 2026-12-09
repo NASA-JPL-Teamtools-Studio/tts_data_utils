@@ -33,6 +33,9 @@ dependencies = [
 ]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+docs = ["mkdocstrings[python]>=1.0,<2"]
+
 [project.urls]
 Homepage = "https://github.com/NASA-JPL-Teamtools-Studio/tts_data_utils"
 
@@ -41,6 +44,14 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"tts_data_utils" = [
+    "test/core/test_files/*",
+    "test/core/test_files/visdiff/*",
+    "test/core/test_files/diff/*/*",
+    "test/multimission/evr/test_files/*",
+]
 
 
 [tool.pytest.ini_options]
