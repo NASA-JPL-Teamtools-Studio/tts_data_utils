@@ -129,14 +129,8 @@ class TestDiffContainer:
         right.records[2]['sclk'] = 157 
         actual_diff = left.diff(right)
         actual_diff.to_csv(TEST_OUTPUT_DIR.joinpath('same_not_same/actual_diff.csv'), mkdirs=True)
-        try: 
-            #These tests will trigger differently if dexter is here or not
-            import tts_dexter
-            assert len(actual_diff.is_same()) == 5115
-            assert len(actual_diff.not_same()) == 19
-        except ModuleNotFoundError:
-            assert len(actual_diff.is_same()) == 5121
-            assert len(actual_diff.not_same()) == 13
+        assert len(actual_diff.is_same()) == 5121
+        assert len(actual_diff.not_same()) == 13
 
 
 

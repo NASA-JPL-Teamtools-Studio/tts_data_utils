@@ -14,12 +14,6 @@ from tts_utilities.logger import create_logger
 
 _VECTORIZE_DERIVATIONS = True
 
-try:
-    from tts_dexter.core.row_mixin import DexterRowMixin
-    DEXTER_PRESENT = True
-except ModuleNotFoundError:
-    DexterRowMixin = object
-    DEXTER_PRESENT = False
 
 logger = create_logger('tts_data_frame')
 
@@ -46,83 +40,24 @@ class _TimerProxy:
                 return result
             return _timed
         return attr
-if DEXTER_PRESENT:
-    class TtsRowSeries(DexterRowMixin, pd.Series):
-        DICT_STAMP_KEY = 'disposition'
 
-        @property
-        def dispositions(self):
-            frame = getattr(self, '_frame', None)
-            if frame is not None:
-                store = getattr(frame, '_row_dispositions', None)
-                if store is None:
-                    store = {}
-                    frame._row_dispositions = store
-                key = self.name
-                if key not in store:
-                    store[key] = []
-                return store[key]
-            if not hasattr(self, '_dispositions'):
-                self._dispositions = []
-            return self._dispositions
+class TtsRowSeries(pd.Series):
+    @property
+    def default_html_row_style(self) -> Dict:
+        """CSS style dict applied to this row's <tr> in a PowerTable.
 
-        @dispositions.setter
-        def dispositions(self, value):
-            frame = getattr(self, '_frame', None)
-            if frame is not None:
-                store = getattr(frame, '_row_dispositions', None)
-                if store is None:
-                    store = {}
-                    frame._row_dispositions = store
-                store[self.name] = list(value)
-            else:
-                self._dispositions = list(value)
+        Override in subclasses to drive conditional row coloring.
+        """
+        return {}
 
-        def stamp(self, dispo_value):
-            frame = getattr(self, '_frame', None)
-            if frame is not None:
-                col = self.DICT_STAMP_KEY
-                if col not in frame.columns:
-                    frame[col] = None
-                frame.loc[self.name, col] = dispo_value
-            else:
-                col = self.DICT_STAMP_KEY
-                self[col] = dispo_value
+    @property
+    def default_html_cell_styles(self) -> 'Dict[str, Dict]':
+        """Per-column CSS style mapping for cells in a PowerTable.
 
-        @property
-        def default_html_row_style(self) -> Dict:
-            """CSS style dict applied to this row's <tr> in a PowerTable.
-
-            Override in subclasses to drive conditional row coloring.
-            """
-            return {}
-
-        @property
-        def default_html_cell_styles(self) -> 'Dict[str, Dict]':
-            """Per-column CSS style mapping for cells in a PowerTable.
-
-            Return a dict of ``{column_name: css_dict}`` to style individual
-            cells. Override in subclasses to drive conditional cell formatting.
-            """
-            return {}
-else:
-    class TtsRowSeries(pd.Series):
-        @property
-        def default_html_row_style(self) -> Dict:
-            """CSS style dict applied to this row's <tr> in a PowerTable.
-
-            Override in subclasses to drive conditional row coloring.
-            """
-            return {}
-
-        @property
-        def default_html_cell_styles(self) -> 'Dict[str, Dict]':
-            """Per-column CSS style mapping for cells in a PowerTable.
-
-            Return a dict of ``{column_name: css_dict}`` to style individual
-            cells. Override in subclasses to drive conditional cell formatting.
-            """
-            return {}
+        Return a dict of ``{column_name: css_dict}`` to style individual
+        cells. Override in subclasses to drive conditional cell formatting.
+        """
+        return {}
 
 
 class TtsColumnSeries(pd.Series):
@@ -778,11 +713,6 @@ class TtsDataFrame(pd.DataFrame):
             if hasattr(row, '__dict__'):
                 row._frame = self
             yield idx, row
-
-    def stamp_all(self, dispo_choice, dispo_format):
-        """Apply dispositions to every row, mirroring DataContainer.stamp_all."""
-        for _, row in self.iterrows():
-            row.choose_and_stamp(dispo_choice, dispo_format)
 
     def select_wide(
         self,
