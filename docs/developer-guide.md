@@ -5,7 +5,7 @@ This guide is for developers who want to:
 - Create a new data type for their project by extending `TtsDataFrame` or work on an existing extension
 - Use the features built into the framework (filtering, display, diffing, lorem ipsum)
 
-If you are looking for API reference docs, see the auto-generated API reference in `docs/` (built with Sphinx). This guide covers the *why* and *how* at the design level.
+If you are looking for API reference docs, see the auto-generated API reference in `docs/` (built with MkDocs). This guide covers the *why* and *how* at the design level.
 
 ---
 

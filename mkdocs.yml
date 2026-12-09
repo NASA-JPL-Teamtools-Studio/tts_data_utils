@@ -1,0 +1,34 @@
+site_name: tts_data_utils
+docs_dir: docs
+theme:
+  name: readthedocs
+markdown_extensions:
+  - admonition
+  - footnotes
+  - md_in_html
+plugins:
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: sphinx
+            show_source: false
+  - tts-github-links:
+      repo_url: https://github.com/NASA-JPL-Teamtools-Studio/tts_data_utils
+      branch: auto
+      docs_dir: docs
+  - tts-version-selector:
+      label: Version
+nav:
+  - Home: index.md
+  - Developer guide: developer-guide.md
+  - Lorem ipsum: lorem_ipsum_feature.md
+  - Roadmap: roadmap.md
+  - ADRs:
+      - "001 Pivot to TtsDataFrame": adr/001-tts-data-frame-pivot.md
+      - "002 Infinitely-nestable container": adr/002-infinitely-nestable-container.md
+      - "003 Long-form as source of truth": adr/003-long-form-as-source-of-truth.md
+      - "004 jpl_time integration": adr/004-jpl-time-integration.md
+  - API reference: api.md
+  - Agent skills: agents/README.md
