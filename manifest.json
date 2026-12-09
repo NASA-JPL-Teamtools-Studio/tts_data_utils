@@ -1,0 +1,22 @@
+{
+  "main": {
+    "published": "2026-12-09",
+    "ref": "main",
+    "type": "branch"
+  },
+  "muszynsk-adopt-ci-architecture-pr": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/adopt-ci-architecture-pr",
+    "type": "branch"
+  },
+  "muszynsk-frame-dexter-accessor": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/frame-dexter-accessor",
+    "type": "branch"
+  },
+  "muszynsk-test_fix": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/test_fix",
+    "type": "branch"
+  }
+}
