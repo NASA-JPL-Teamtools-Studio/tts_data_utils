@@ -56,7 +56,7 @@ class TtsLogFrame(TtsDataFrame):
     string filtering; a list means an enumerated set.
 
     Operations that assume numeric value semantics (derive_values,
-    at_times_where, pivot_to_wide) are disabled and raise NotImplementedError.
+    at_times_where) are disabled and raise NotImplementedError.
     """
 
     DEFAULT_TIME_LABEL = None
@@ -140,11 +140,5 @@ class TtsLogFrame(TtsDataFrame):
     def at_times_where(self, *args, **kwargs):
         raise NotImplementedError(
             "TtsLogFrame does not support at_times_where. "
-            "Log frames carry text messages, not numeric channel values."
-        )
-
-    def pivot_to_wide(self, *args, **kwargs):
-        raise NotImplementedError(
-            "TtsLogFrame does not support pivot_to_wide. "
             "Log frames carry text messages, not numeric channel values."
         )

@@ -151,10 +151,6 @@ class TestDisabledMethods:
         with pytest.raises(NotImplementedError):
             self.frame.at_times_where('name > 0')
 
-    def test_pivot_to_wide_raises(self):
-        with pytest.raises(NotImplementedError):
-            self.frame.pivot_to_wide()
-
 
 class TestTtsLogRowSeries:
     def test_known_level_returns_color(self):
