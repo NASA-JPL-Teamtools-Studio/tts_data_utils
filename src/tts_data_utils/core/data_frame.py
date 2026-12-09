@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from functools import partial
 from typing import Optional, Dict, List
-from tts_dante.interpolators.interpolators import StepInterpolator, LinearInterpolator
+from tts_data_utils.core.interpolators import StepInterpolator, LinearInterpolator
 from tts_data_utils.core.expr_engines import (
     _FilterExprError, _filter_engine,
     _MathExprError, _math_engine, _MathTransformer,
@@ -1158,7 +1158,7 @@ class TtsDataFrame(pd.DataFrame):
         Returns
         -------
         Interpolator
-            An interpolator instance from ``tts_dante.interpolators``.
+            An interpolator instance from ``tts_data_utils.core.interpolators``.
         """
         return StepInterpolator()
 
@@ -1251,7 +1251,7 @@ class TtsDataFrame(pd.DataFrame):
             Supports +, -, *, /, **, unary -, parentheses, and the functions
             abs, sqrt, sin, cos, tan, log, log10, exp, floor, ceil.
         interpolator : Interpolator or None
-            tts_dante Interpolator used to align label values across time.
+            Interpolator used to align label values across time.
             When ``None`` (default), :meth:`get_interpolator` is called for
             each label, allowing per-label interpolator selection.  Pass a
             single Interpolator instance to force it for all labels.
@@ -1387,7 +1387,7 @@ class TtsDataFrame(pd.DataFrame):
         target : float, default 0.0
             Target value to detect crossings of (e.g. 0 for zero-crossings).
         interpolator : Interpolator or None, optional
-            ``tts_dante`` interpolator instance to use for refining the
+            interpolator instance to use for refining the
             crossing time. When None, a :class:`LinearInterpolator` is used.
         timeout : float or None, optional
             Max distance (in time units of ``time_col``) passed to the
