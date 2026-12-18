@@ -1,0 +1,37 @@
+{
+  "main": {
+    "published": "2026-12-15",
+    "ref": "main",
+    "type": "branch"
+  },
+  "muszynsk-adopt-ci-architecture-pr": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/adopt-ci-architecture-pr",
+    "type": "branch"
+  },
+  "muszynsk-docs-sync-v0.3.9": {
+    "published": "2026-12-18",
+    "ref": "muszynsk/docs-sync-v0.3.9",
+    "type": "branch"
+  },
+  "muszynsk-frame-dexter-accessor": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/frame-dexter-accessor",
+    "type": "branch"
+  },
+  "muszynsk-test_fix": {
+    "published": "2026-12-09",
+    "ref": "muszynsk/test_fix",
+    "type": "branch"
+  },
+  "v0.9.2": {
+    "published": "2026-12-09",
+    "ref": "v0.9.2",
+    "type": "tag"
+  },
+  "v0.9.3": {
+    "published": "2026-12-15",
+    "ref": "v0.9.3",
+    "type": "tag"
+  }
+}

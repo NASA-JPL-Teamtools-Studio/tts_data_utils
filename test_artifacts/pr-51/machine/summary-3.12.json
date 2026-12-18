@@ -1,0 +1,17 @@
+{
+  "python": "3.12",
+  "tests": {
+    "passed": 0,
+    "skipped": 0,
+    "failed": 1
+  },
+  "coverage": null,
+  "bandit": {
+    "high": 0,
+    "medium": 0,
+    "low": 615
+  },
+  "pip_audit": {
+    "vulnerabilities": 0
+  }
+}

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>004 jpl_time integration - tts_data_utils</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "004 jpl_time integration";
+        var mkdocs_page_input_path = "adr/004-jpl-time-integration.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+<meta name="tts-page-url" content="adr/004-jpl-time-integration/"></head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> tts_data_utils
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/">Developer guide</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../lorem_ipsum_feature/">Lorem ipsum</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../roadmap/">Roadmap</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">ADRs</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../001-tts-data-frame-pivot/">001 Pivot to TtsDataFrame</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../002-infinitely-nestable-container/">002 Infinitely-nestable container</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../003-long-form-as-source-of-truth/">003 Long-form as source of truth</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">004 jpl_time integration</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#context">Context</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#decision">Decision</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-schema-is-the-authoritative-declaration-of-time-column-type">1. SCHEMA is the authoritative declaration of time column type</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-internal-column-storage-et-float64">2. Internal column storage: ET float64</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-ttsrowseries-automatic-time-conversion-on-scalar-access">3. TtsRowSeries: automatic Time conversion on scalar access</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-durationtimedelta-coercion-at-method-boundaries">4. Duration/timedelta coercion at method boundaries</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#5-time-point-coercion-at-filter-method-boundaries">5. Time point coercion at filter method boundaries</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#6-no-vectorized-bulk-conversion-at-this-time">6. No vectorized bulk conversion at this time</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#consequences">Consequences</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#references">References</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../api/">API reference</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../agents/">Agent skills</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">tts_data_utils</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">ADRs</li>
+      <li class="breadcrumb-item active">004 jpl_time integration</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="adr-004-jpl_time-integration-first-class-time-support-in-ttsdataframe">ADR 004: jpl_time Integration — First-Class Time Support in TtsDataFrame</h1>
+<p><strong>Status:</strong> Accepted<br />
+<strong>Date:</strong> 2026-08-08</p>
+<hr />
+<h2 id="context">Context</h2>
+<p><code>tts_data_utils</code> has listed <code>jpl_time</code> as a package dependency since early in the
+<code>TtsDataFrame</code> era, but the dependency was never honored. Time columns in <code>TtsDataFrame</code>
+subclasses are parsed and stored as <code>pd.Timestamp</code> (<code>datetime64[ns]</code>) using Python's
+<code>datetime</code> / <code>pd.to_datetime()</code> pipeline, with <code>TIME_FORMATS</code> providing strptime/strftime
+format strings for CSV round-tripping.</p>
+<p>Three concrete problems arise from this state:</p>
+<ol>
+<li>
+<p><strong>Leap-second blindness.</strong> <code>datetime64[ns]</code> is POSIX-based and does not count leap
+   seconds. Converting between UTC and SCLK across a leap-second boundary (e.g.
+   2016-12-31T23:59:60) produces silently wrong results when <code>datetime</code> is used as the
+   intermediate. For anomaly investigation this matters.</p>
+</li>
+<li>
+<p><strong>No mission time system support.</strong> Users who want <code>row['scet']</code> to return a <code>jpl_time.Time</code>
+   object — so they can call <code>.to_lmst()</code>, <code>.to_sclkd()</code>, <code>.to_ert()</code>, etc. — have no
+   supported path. They must construct <code>Time</code> objects by hand from the string in the cell.</p>
+</li>
+<li>
+<p><strong>Mixed time system ingestion.</strong> Some missions (e.g. M20) ingest telemetry where a time
+   column may arrive in SCLK or LMST, not UTC. Without a jpl_time-aware parse layer, the
+   subclass must do its own ad-hoc conversion in <code>_read_csv_to_df</code>.</p>
+</li>
+</ol>
+<p><code>jpl_time</code> 2.0 (Flora Ridenhour, PR #3 on <code>nasa-jpl/jpl_time</code>, branch <code>jpl-time-2.0</code>)
+resolves the primary performance objection to using jpl_time broadly: UTC parsing,
+formatting, TAI/ET/GPS conversions, timezone math, and all duration arithmetic are
+expected to be implemented in pure Python using a built-in leap-second table.</p>
+<blockquote>
+<p><strong>⚠ Verify before implementing:</strong> The scope of jpl_time 2.0's pure-Python coverage
+(specifically which time systems and operations are SPICE-free) must be confirmed
+with Flora before implementation begins. Do not assume the above list is complete or
+final — check PR #3 on <code>nasa-jpl/jpl_time</code> for the current state.</p>
+</blockquote>
+<p>SPICE kernels are expected to remain required only for mission-specific time systems (SCLK, LMST, LTST, ERT/ETT). The jpl_time 1.x objection — that every <code>Time()</code> construction triggered a SPICE kernel call — is expected to be moot for 2.0 and for all UTC-only usage, but this must be verified.</p>
+<p><strong>Scope exclusion.</strong> <code>DataContainer</code> and <code>DataItem</code> are excluded from this design. They are
+deprecated in favor of <code>TtsDataFrame</code> (see ADR 001) and will not receive new features.</p>
+<p><strong>Performance stressing case.</strong> The canonical stressing case for this integration is 10M
+rows at 512 Hz (robotics missions). At that scale, scalar Python loops per-row are not
+acceptable. The design stores time values as <code>float64</code> (ET seconds) — a NumPy-native dtype
+that supports fully vectorized sort, filter, and arithmetic on the column without any Python
+object overhead.</p>
+<hr />
+<h2 id="decision">Decision</h2>
+<h3 id="1-schema-is-the-authoritative-declaration-of-time-column-type">1. SCHEMA is the authoritative declaration of time column type</h3>
+<p>A <code>TtsDataFrame</code> subclass declares the type of each time column in its <code>SCHEMA</code>:</p>
+<pre><code class="language-python">from jpl_time import Time
+
+class FssEhaFrame(TtsDataFrame):
+    SCHEMA = [
+        ('scet', Time),
+        ('label', str),
+        ('value', float),
+    ]
+    TIME_FORMATS = {
+        'scet': '%Y-%jT%H:%M:%S.%f',
+    }
+</code></pre>
+<p>If a column's SCHEMA type is <code>jpl_time.Time</code>, the framework treats it as a jpl_time time
+column and applies the behaviors below. Columns whose SCHEMA type is <code>datetime</code>,
+<code>pd.Timestamp</code>, or any non-<code>Time</code> type continue to use the existing <code>datetime64[ns]</code>
+pipeline unchanged. There is no new class variable; the SCHEMA is the single source of
+truth (see TTS coding standard: prefer explicit over implicit).</p>
+<h3 id="2-internal-column-storage-et-float64">2. Internal column storage: ET float64</h3>
+<p>Columns declared as <code>jpl_time.Time</code> in SCHEMA are stored internally as <code>float64</code> columns
+of ET seconds (TDB seconds past J2000). This gives:</p>
+<ul>
+<li>Fully vectorized sort and filter (NumPy <code>float64</code> comparisons)</li>
+<li>Correct arithmetic across leap-second boundaries (ET is continuous)</li>
+<li>No SPICE requirement for UTC-family time systems when jpl_time 2.0+ is installed</li>
+</ul>
+<p><strong>Parse path (CSV ingest / construction):</strong> Each string value is parsed via
+<code>Time.strptime(value, format)</code> using the strptime format from <code>TIME_FORMATS</code>, which yields
+a <code>Time</code> object. The <code>.et</code> float is extracted and stored. If <code>TIME_FORMATS</code> has no entry
+for the column, <code>Time(value)</code> is called directly (jpl_time's auto-detect parser).</p>
+<p><strong>Format path (to_csv / display):</strong> The stored float is wrapped as <code>Time(et_value)</code> and
+formatted via <code>Time(et_value).to_utc_strftime(format)</code> using the strftime format from
+<code>TIME_FORMATS</code>. If <code>TIME_FORMATS</code> has no entry, <code>Time(et_value).to_utc()</code> is used.</p>
+<h3 id="3-ttsrowseries-automatic-time-conversion-on-scalar-access">3. TtsRowSeries: automatic Time conversion on scalar access</h3>
+<p><code>TtsRowSeries.__getitem__(key)</code> checks the parent frame's SCHEMA for the column type. If
+the declared type is <code>jpl_time.Time</code>, the raw stored <code>float</code> is wrapped and returned as
+<code>Time(value)</code>. For all other column types, existing behavior is unchanged.</p>
+<pre><code class="language-python">row = frame.iloc[0]        # TtsRowSeries
+row['scet']                # → jpl_time.Time  (if SCHEMA declares Time)
+row.raw('scet')            # → float (ET seconds) — always the raw stored value
+</code></pre>
+<p><code>row.raw(key)</code> is a new escape hatch that always returns the primitive stored value,
+bypassing schema-driven conversion. It is intended for performance-sensitive code paths and
+for users who need the underlying number.</p>
+<p><code>TtsRowSeries</code> instances created without a parent frame (e.g. standalone construction)
+return the raw stored value and do not apply schema-driven conversion, since no SCHEMA is
+available.</p>
+<h3 id="4-durationtimedelta-coercion-at-method-boundaries">4. Duration/timedelta coercion at method boundaries</h3>
+<p>A private helper <code>_to_seconds(x)</code> is added to <code>data_frame.py</code>. It accepts:
+- <code>float</code> or <code>int</code> (assumed seconds — unchanged behavior)
+- <code>datetime.timedelta</code>
+- <code>pandas.Timedelta</code>
+- <code>jpl_time.Duration</code></p>
+<p>and returns a <code>float</code> of seconds. The <code>isinstance</code> check for <code>jpl_time.Duration</code> is
+explicit; <code>jpl_time</code> is a required dependency of <code>tts_data_utils</code> core. Duck-typing is not
+used here (TTS coding standard: prefer explicit over implicit).</p>
+<p>The following method parameters are widened to accept all four types:
+- <code>moving_average(window=...)</code> (was <code>window_seconds: float</code>)
+- <code>time_average(freq=...)</code> (unchanged — pandas offset strings still work; <code>_to_seconds</code>
+  applies when a numeric or Duration type is passed)
+- <code>at_times_where(tolerance=...)</code> (was <code>number or pd.Timedelta</code>)
+- <code>derive_values(timeout=...)</code> (float or Duration)</p>
+<h3 id="5-time-point-coercion-at-filter-method-boundaries">5. Time point coercion at filter method boundaries</h3>
+<p>Future time-filtering methods (<code>before</code>, <code>after</code>, <code>between</code>, and <code>at_times_where</code>) compare
+user-supplied time arguments against the ET float64 column. A private helper <code>_to_et(x)</code>
+is added to <code>data_frame.py</code> to normalize time arguments at these method boundaries:</p>
+<ul>
+<li><code>float</code> or <code>int</code> — assumed to be ET seconds already; returned as-is</li>
+<li><code>jpl_time.Time</code> — <code>.et</code> attribute extracted</li>
+<li><code>datetime.datetime</code> — converted via <code>jpl_time.Time(x).et</code> (UTC assumed)</li>
+<li><code>pd.Timestamp</code> — converted via <code>jpl_time.Time(x.to_pydatetime()).et</code></li>
+</ul>
+<p><strong>Both <code>jpl_time.Time</code> and <code>datetime.datetime</code> must be accepted.</strong> Many callers will not
+have <code>jpl_time</code> imported and will pass plain <code>datetime</code> objects. <code>datetime.datetime</code> is the
+correct interoperability type for Python users who are not jpl_time-aware.</p>
+<p>Usage at a filter method boundary:</p>
+<pre><code class="language-python">def before(self, t, time_col=None):
+    col = time_col or self.DEFAULT_TIME_LABEL
+    return self[self[col] &lt; _to_et(t)]
+</code></pre>
+<h3 id="6-no-vectorized-bulk-conversion-at-this-time">6. No vectorized bulk conversion at this time</h3>
+<p>Vectorized bulk conversion (array of strings → array of ET floats without a Python loop)
+is deferred. The 10M-row performance budget is met by storing as <code>float64</code> — the expensive
+conversion from strings to ET floats happens once at ingest, and all downstream operations
+(sort, filter, average, derive) operate on the float column natively. Ingest of a 10M-row
+CSV at one SPICE call per row is slow; this is expected and acceptable (users who ingest at
+that scale should pre-convert and store the float column). Vectorized bulk parse will be
+addressed in a follow-on ticket if benchmarking shows it is necessary in practice.</p>
+<hr />
+<h2 id="consequences">Consequences</h2>
+<p><strong>Positive:</strong>
+- Leap-second-correct arithmetic for SCLK-correlated timestamps
+- <code>row['scet']</code> returns <code>jpl_time.Time</code> for declared columns — users get <code>.to_lmst()</code>,
+  <code>.to_sclkd()</code>, <code>.to_ert()</code> etc. for free
+- Duration, timedelta, and float seconds all work at API boundaries — jpl_time is a
+  first-class partner without being a forced dependency for all users
+- ET float64 storage is the fastest possible internal representation for sort and filter
+- Fully backward compatible — existing subclasses with <code>datetime</code> or no SCHEMA entry are
+  unaffected</p>
+<p><strong>Negative / Watch items:</strong>
+- <code>df['scet']</code> now returns a <code>float64</code> Series for jpl_time-typed columns, not a
+  <code>datetime64</code> Series. Code that calls <code>df['scet'].dt.strftime(...)</code> or passes the column
+  to a pandas datetime-aware operation will break. Subclasses must migrate explicitly.
+- SPICE kernels must still be loaded before <code>row['scet'].to_sclkd()</code> or any other
+  mission-specific conversion is called. This is unchanged from jpl_time 1.x behavior —
+  the integration does not make kernel loading automatic.
+- <code>TtsRowSeries</code> <code>__getitem__</code> override adds one dict-lookup overhead per scalar access.
+  This is acceptable for interactive / row-by-row use; bulk access should use <code>df['col']</code>.
+- jpl_time is now a hard dependency of <code>tts_data_utils</code> core (it was already listed but
+  not enforced). Missions that cannot install jpl_time must not declare <code>Time</code> in their
+  SCHEMA; they continue to use the <code>datetime</code> path.</p>
+<hr />
+<h2 id="references">References</h2>
+<ul>
+<li><code>src/tts_data_utils/core/data_frame.py</code> — TtsDataFrame / TtsRowSeries implementation</li>
+<li><code>docs/adr/001-tts-data-frame-pivot.md</code> — DataContainer → TtsDataFrame pivot (jpl_time integration explicitly excludes DataContainer)</li>
+<li><code>docs/roadmap.md</code> — roadmap item 8: jpl_time integration</li>
+<li><code>nasa-jpl/jpl_time</code> PR #3 (branch <code>jpl-time-2.0</code>, Flora Ridenhour) — SPICE-free core</li>
+<li><code>NASA-JPL-Teamtools-Studio/tts_data_utils</code> issue #16 (closed — superseded by this ADR)</li>
+<li><code>teamtools_documentation/CONTEXT.md</code> — time system glossary (SCET, UTC, TAI, ET, SCLK, LMST, LTST, ERT, ETT, GPS, JD)</li>
+</ul>
+<hr />
+<p><a href="https://github.com/NASA-JPL-Teamtools-Studio/tts_data_utils/blob/muszynsk/adopt-ci-architecture-pr/docs/adr/004-jpl-time-integration.md" target="_blank" rel="noopener noreferrer">Edit/Comment on GitHub</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../003-long-form-as-source-of-truth/" class="btn btn-neutral float-left" title="003 Long-form as source of truth"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../api/" class="btn btn-neutral float-right" title="API reference">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../003-long-form-as-source-of-truth/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../api/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+<style>
+.tts-version-selector { margin: 0.75em 0.809em; }
+.tts-version-selector label { display: block; font-size: 80%; color: #d9d9d9; margin-bottom: 0.25em; }
+.tts-version-selector select { width: 100%; }
+</style>
+<script>
+(function () {
+  var meta = document.querySelector('meta[name="tts-page-url"]');
+  var mount = document.querySelector('.wy-side-nav-search');
+  if (!meta || !mount || typeof fetch !== 'function') return;
+  var pageUrl = meta.getAttribute('content');
+  var path = window.location.pathname;
+  if (pageUrl && path.slice(-pageUrl.length) !== pageUrl) return;
+  var refBase = pageUrl ? path.slice(0, path.length - pageUrl.length) : path;
+  var parts = refBase.replace(/\/$/, '').split('/');
+  var currentFolder = parts.pop();
+  var rootUrl = parts.join('/') + '/';
+
+  fetch(rootUrl + 'manifest.json').then(function (response) {
+    if (!response.ok) throw new Error('no manifest');
+    return response.json();
+  }).then(function (manifest) {
+    var folders = Object.keys(manifest).sort(function (a, b) {
+      return manifest[a].ref.localeCompare(manifest[b].ref);
+    });
+    if (folders.indexOf(currentFolder) === -1) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'tts-version-selector';
+    var label = document.createElement('label');
+    label.textContent = "Version";
+    var select = document.createElement('select');
+    select.setAttribute('aria-label', "Version");
+    folders.forEach(function (folder) {
+      var option = document.createElement('option');
+      option.value = folder;
+      option.textContent = manifest[folder].ref;
+      option.selected = folder === currentFolder;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', function () {
+      var folder = select.value;
+      var indexUrl = rootUrl + folder + '/';
+      var target = indexUrl + pageUrl;
+      fetch(target, { method: 'HEAD' }).then(function (response) {
+        window.location.href = response.ok ? target : indexUrl;
+      }, function () {
+        window.location.href = indexUrl;
+      });
+    });
+    wrapper.appendChild(label);
+    wrapper.appendChild(select);
+    mount.appendChild(wrapper);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

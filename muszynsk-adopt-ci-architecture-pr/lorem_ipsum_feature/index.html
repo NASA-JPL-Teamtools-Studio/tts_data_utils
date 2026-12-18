@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Lorem ipsum - tts_data_utils</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Lorem ipsum";
+        var mkdocs_page_input_path = "lorem_ipsum_feature.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+<meta name="tts-page-url" content="lorem_ipsum_feature/"></head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> tts_data_utils
+        </a>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../developer-guide/">Developer guide</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Lorem ipsum</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#basic-usage">Basic Usage</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#how-it-works">How It Works</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#smart-value-generation">Smart Value Generation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#example">Example</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#use-cases">Use Cases</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#customization">Customization</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../roadmap/">Roadmap</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">ADRs</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/001-tts-data-frame-pivot/">001 Pivot to TtsDataFrame</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/002-infinitely-nestable-container/">002 Infinitely-nestable container</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/003-long-form-as-source-of-truth/">003 Long-form as source of truth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../adr/004-jpl-time-integration/">004 jpl_time integration</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../api/">API reference</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../agents/">Agent skills</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">tts_data_utils</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Lorem ipsum</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lorem-ipsum-data-generation">Lorem Ipsum Data Generation</h1>
+<p>Data Utilities now includes a powerful feature for generating realistic dummy data for any DataContainer type. This is useful for prototyping, testing, and documentation purposes.</p>
+<h2 id="basic-usage">Basic Usage</h2>
+<p>To generate lorem ipsum data for any DataContainer, simply pass an integer to the <code>lorem</code> parameter when creating the container:</p>
+<pre><code class="language-python">from data_utils.multimission.evr import EvrContainer
+
+# Create an EVR container with 10 dummy records
+evr_container = EvrContainer(lorem=10)
+
+# Print the container to see the generated data
+print(evr_container)
+</code></pre>
+<h2 id="how-it-works">How It Works</h2>
+<p>The lorem ipsum generator analyzes the <code>DICT_VALID_KEYS</code> of the container's <code>DATA_ITEM_CLS</code> to understand the expected structure and data types. It then generates appropriate random values for each field, taking into account:</p>
+<ul>
+<li>Field names (e.g., fields containing "id", "name", "message", etc.)</li>
+<li>Data types (strings, integers, floats, datetimes, etc.)</li>
+<li>Allowed null values</li>
+</ul>
+<h2 id="smart-value-generation">Smart Value Generation</h2>
+<p>The generator tries to create meaningful data based on field names:</p>
+<ul>
+<li>ID fields get numeric or formatted ID values</li>
+<li>Name fields get short lorem ipsum phrases</li>
+<li>Message fields get longer lorem ipsum text</li>
+<li>Status fields get values like "pending", "completed", etc.</li>
+<li>Time fields get random datetimes within the last year</li>
+<li>Boolean fields get random True/False values</li>
+</ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-python">from data_utils.multimission.evr import EvrContainer
+from data_utils.multimission.eha import EhaContainer
+from data_utils.core.generic import GenericContainer
+
+# Create containers with different numbers of records
+evr_container = EvrContainer(lorem=5)
+eha_container = EhaContainer(lorem=3)
+generic_container = GenericContainer(lorem=4, name=&quot;My Lorem Data&quot;)
+
+# Use them like any other container
+print(f&quot;EVR Container has {len(evr_container)} records&quot;)
+print(f&quot;First EVR message: {evr_container[0].message}&quot;)
+
+# You can also convert to other formats
+html_table = evr_container.power_table()
+</code></pre>
+<h2 id="use-cases">Use Cases</h2>
+<ul>
+<li><strong>Prototyping</strong>: Quickly create realistic data structures without writing boilerplate</li>
+<li><strong>Testing</strong>: Generate test data with predictable structure but random values</li>
+<li><strong>Documentation</strong>: Create examples with realistic data</li>
+<li><strong>UI Development</strong>: Populate interfaces with dummy data during development</li>
+</ul>
+<h2 id="customization">Customization</h2>
+<p>The lorem ipsum generator is designed to work with any DataContainer subclass, including custom ones you create. As long as your class follows the DataContainer pattern with a properly defined DATA_ITEM_CLS and DICT_VALID_KEYS, the generator will produce appropriate data.</p>
+<p>For more examples, see the demo script at <code>data_utils/demo/lorem_demo.py</code>.</p>
+<hr />
+<p><a href="https://github.com/NASA-JPL-Teamtools-Studio/tts_data_utils/blob/muszynsk/adopt-ci-architecture-pr/docs/lorem_ipsum_feature.md" target="_blank" rel="noopener noreferrer">Edit/Comment on GitHub</a></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../developer-guide/" class="btn btn-neutral float-left" title="Developer guide"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../roadmap/" class="btn btn-neutral float-right" title="Roadmap">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../developer-guide/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../roadmap/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+<style>
+.tts-version-selector { margin: 0.75em 0.809em; }
+.tts-version-selector label { display: block; font-size: 80%; color: #d9d9d9; margin-bottom: 0.25em; }
+.tts-version-selector select { width: 100%; }
+</style>
+<script>
+(function () {
+  var meta = document.querySelector('meta[name="tts-page-url"]');
+  var mount = document.querySelector('.wy-side-nav-search');
+  if (!meta || !mount || typeof fetch !== 'function') return;
+  var pageUrl = meta.getAttribute('content');
+  var path = window.location.pathname;
+  if (pageUrl && path.slice(-pageUrl.length) !== pageUrl) return;
+  var refBase = pageUrl ? path.slice(0, path.length - pageUrl.length) : path;
+  var parts = refBase.replace(/\/$/, '').split('/');
+  var currentFolder = parts.pop();
+  var rootUrl = parts.join('/') + '/';
+
+  fetch(rootUrl + 'manifest.json').then(function (response) {
+    if (!response.ok) throw new Error('no manifest');
+    return response.json();
+  }).then(function (manifest) {
+    var folders = Object.keys(manifest).sort(function (a, b) {
+      return manifest[a].ref.localeCompare(manifest[b].ref);
+    });
+    if (folders.indexOf(currentFolder) === -1) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'tts-version-selector';
+    var label = document.createElement('label');
+    label.textContent = "Version";
+    var select = document.createElement('select');
+    select.setAttribute('aria-label', "Version");
+    folders.forEach(function (folder) {
+      var option = document.createElement('option');
+      option.value = folder;
+      option.textContent = manifest[folder].ref;
+      option.selected = folder === currentFolder;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', function () {
+      var folder = select.value;
+      var indexUrl = rootUrl + folder + '/';
+      var target = indexUrl + pageUrl;
+      fetch(target, { method: 'HEAD' }).then(function (response) {
+        window.location.href = response.ok ? target : indexUrl;
+      }, function () {
+        window.location.href = indexUrl;
+      });
+    });
+    wrapper.appendChild(label);
+    wrapper.appendChild(select);
+    mount.appendChild(wrapper);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
